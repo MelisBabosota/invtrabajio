@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Método de Transporte - Optimización de Productos del Mar</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <h1>Método de Transporte para Optimización de Productos del Mar</h1>
+        <p>Este sitio demuestra el método de transporte, un problema de investigación de operaciones para minimizar los costos de transporte de productos desde fuentes (almacenes o puertos) a destinos (mercados o almacenes). Se considera sistemas balanceados (suma de suministros = suma de demandas) y desbalanceados (agregando dummies si es necesario).</p>
+
+        <h2>Descripción General con Pseudocódigo</h2>
+        <pre>
+Pseudocódigo del Método de Transporte:
+
+1. Leer datos de entrada:
+   - Matriz de costos C[m][n] (m fuentes, n destinos)
+   - Vector de suministros S[m]
+   - Vector de demandas D[n]
+
+2. Verificar si el sistema es balanceado:
+   - Si suma(S) != suma(D), agregar fuente o destino dummy con costo 0 y ajustar suministros/demandas.
+
+3. Encontrar solución inicial factible:
+   - Usar método de la esquina noroeste o aproximación de Vogel para asignar cantidades iniciales.
+
+4. Optimizar la solución:
+   - Calcular costos marginales usando método MODI o stepping stone.
+   - Si hay mejoras posibles, ajustar asignaciones.
+   - Repetir hasta que no haya mejoras.
+
+5. Salida: Matriz de asignaciones óptimas y costo total mínimo.
+        </pre>
+
+        <h2>Método de la Esquina Noroeste</h2>
+        <p>Este método comienza asignando desde la esquina superior izquierda (fuente 1, destino 1) y continúa fila por fila, asignando la cantidad máxima posible antes de pasar a la siguiente celda. Es simple pero puede dar soluciones iniciales subóptimas.</p>
+
+        <h3>Pseudocódigo del Método de la Esquina Noroeste</h3>
+        <pre>
+1. Inicializar i = 0, j = 0 (índices de fila y columna)
+2. Mientras i < m y j < n:
+   - Asignar min(suministro[i], demanda[j]) a la celda [i][j]
+   - Restar la cantidad asignada del suministro[i] y demanda[j]
+   - Si suministro[i] == 0, incrementar i
+   - Si demanda[j] == 0, incrementar j
+3. Calcular costo total sumando asignación[i][j] * costo[i][j] para todas las celdas
+        </pre>
+        <form id="northwest-form">
+            <label for="nw-sources">Número de Fuentes:</label>
+            <input type="number" id="nw-sources" min="1" value="2"><br>
+            <label for="nw-destinations">Número de Destinos:</label>
+            <input type="number" id="nw-destinations" min="1" value="3"><br>
+            <label for="nw-costs">Matriz de Costos:</label>
+            <textarea id="nw-costs" rows="3">2,3,4;5,6,7</textarea><br>
+            <label for="nw-supply">Suministros:</label>
+            <input type="text" id="nw-supply" value="100,150"><br>
+            <label for="nw-demand">Demandas:</label>
+            <input type="text" id="nw-demand" value="80,120,50"><br>
+            <button type="button" id="nw-solve-btn">Resolver</button>
+        </form>
+        <div id="nw-output"></div>
+
+        <h2>Método de Costo Mínimo</h2>
+        <p>Asigna primero a las celdas con el costo más bajo, priorizando la eficiencia inicial. Generalmente produce mejores soluciones iniciales que el método de la esquina noroeste, ya que considera los costos desde el principio.</p>
+
+        <h3>Pseudocódigo del Método de Costo Mínimo</h3>
+        <pre>
+1. Copiar suministros y demandas para no modificar originales
+2. Inicializar matriz de asignaciones en cero
+3. Mientras haya suministros y demandas pendientes:
+   - Encontrar la celda con el costo mínimo donde suministro[i] > 0 y demanda[j] > 0
+   - Asignar min(suministro[i], demanda[j]) a la celda [i][j]
+   - Restar la cantidad asignada del suministro[i] y demanda[j]
+4. Calcular costo total sumando asignación[i][j] * costo[i][j] para todas las celdas
+        </pre>
+        <form id="mincost-form">
+            <label for="mc-sources">Número de Fuentes:</label>
+            <input type="number" id="mc-sources" min="1" value="2"><br>
+            <label for="mc-destinations">Número de Destinos:</label>
+            <input type="number" id="mc-destinations" min="1" value="3"><br>
+            <label for="mc-costs">Matriz de Costos:</label>
+            <textarea id="mc-costs" rows="3">2,3,4;5,6,7</textarea><br>
+            <label for="mc-supply">Suministros:</label>
+            <input type="text" id="mc-supply" value="100,150"><br>
+            <label for="mc-demand">Demandas:</label>
+            <input type="text" id="mc-demand" value="80,120,50"><br>
+            <button type="button" id="mc-solve-btn">Resolver</button>
+        </form>
+        <div id="mc-output"></div>
+
+        <h2>Aproximación de Vogel</h2>
+        <p>Calcula penalizaciones para filas y columnas, asignando a la celda con la penalización más alta para obtener una solución inicial cercana a la óptima.</p>
+        <form id="vogel-form">
+            <label for="vg-sources">Número de Fuentes:</label>
+            <input type="number" id="vg-sources" min="1" value="2"><br>
+            <label for="vg-destinations">Número de Destinos:</label>
+            <input type="number" id="vg-destinations" min="1" value="3"><br>
+            <label for="vg-costs">Matriz de Costos:</label>
+            <textarea id="vg-costs" rows="3">2,3,4;5,6,7</textarea><br>
+            <label for="vg-supply">Suministros:</label>
+            <input type="text" id="vg-supply" value="100,150"><br>
+            <label for="vg-demand">Demandas:</label>
+            <input type="text" id="vg-demand" value="80,120,50"><br>
+            <button type="button" id="vg-solve-btn">Resolver</button>
+        </form>
+        <div id="vg-output"></div>
+    </div>
+
+    <script>
+        function metodo_costo_minimo(cost_matrix, supply, demand) {
+            let supplyCopy = [...supply];
+            let demandCopy = [...demand];
+            let allocation = Array.from({length: supply.length}, () => Array(demand.length).fill(0));
+
+            while (supplyCopy.reduce((a, b) => a + b, 0) > 0 && demandCopy.reduce((a, b) => a + b, 0) > 0) {
+                let minCost = Infinity;
+                let minI = -1, minJ = -1;
+                for (let i = 0; i < supply.length; i++) {
+                    for (let j = 0; j < demand.length; j++) {
+                        if (supplyCopy[i] > 0 && demandCopy[j] > 0 && cost_matrix[i][j] < minCost) {
+                            minCost = cost_matrix[i][j];
+                            minI = i;
+                            minJ = j;
+                        }
+                    }
+                }
+
+                if (minI === -1 || minJ === -1) break;
+
+                const assign = Math.min(supplyCopy[minI], demandCopy[minJ]);
+                allocation[minI][minJ] = assign;
+                supplyCopy[minI] -= assign;
+                demandCopy[minJ] -= assign;
+            }
+
+            let totalCost = 0;
+            for (let i = 0; i < allocation.length; i++) {
+                for (let j = 0; j < allocation[i].length; j++) {
+                    totalCost += allocation[i][j] * cost_matrix[i][j];
+                }
+            }
+
+            return { allocation, totalCost };
+        }
+
+        function metodo_esquina_noroeste(costs, supply, demand) {
+            const allocation = Array.from({length: supply.length}, () => Array(demand.length).fill(0));
+            let totalCost = 0;
+            let i = 0, j = 0;
+            let supplyCopy = [...supply];
+            let demandCopy = [...demand];
+
+            while (i < supply.length && j < demand.length) {
+                const amount = Math.min(supplyCopy[i], demandCopy[j]);
+                allocation[i][j] = amount;
+                totalCost += amount * costs[i][j];
+                supplyCopy[i] -= amount;
+                demandCopy[j] -= amount;
+                if (supplyCopy[i] === 0) i++;
+                if (demandCopy[j] === 0) j++;
+            }
+
+            return { allocation, totalCost };
+        }
+
+        function aproximacion_vogel(cost_matrix, supply, demand) {
+            let supplyCopy = [...supply];
+            let demandCopy = [...demand];
+            let allocation = Array.from({length: supply.length}, () => Array(demand.length).fill(0));
+            let activeRows = Array.from({length: supply.length}, () => true);
+            let activeCols = Array.from({length: demand.length}, () => true);
+
+            while (supplyCopy.reduce((a, b) => a + b, 0) > 0 && demandCopy.reduce((a, b) => a + b, 0) > 0) {
+                // Calcular penalizaciones para filas
+                let rowPenalties = [];
+                for (let i = 0; i < supply.length; i++) {
+                    if (!activeRows[i]) continue;
+                    let costs = [];
+                    for (let j = 0; j < demand.length; j++) {
+                        if (activeCols[j]) costs.push(cost_matrix[i][j]);
+                    }
+                    costs.sort((a, b) => a - b);
+                    rowPenalties.push(costs.length > 1 ? costs[1] - costs[0] : costs[0]);
+                }
+
+                // Calcular penalizaciones para columnas
+                let colPenalties = [];
+                for (let j = 0; j < demand.length; j++) {
+                    if (!activeCols[j]) continue;
+                    let costs = [];
+                    for (let i = 0; i < supply.length; i++) {
+                        if (activeRows[i]) costs.push(cost_matrix[i][j]);
+                    }
+                    costs.sort((a, b) => a - b);
+                    colPenalties.push(costs.length > 1 ? costs[1] - costs[0] : costs[0]);
+                }
+
+                // Encontrar la penalización máxima
+                let maxPenalty = -Infinity;
+                let isRow = true;
+                let index = -1;
+                for (let i = 0; i < rowPenalties.length; i++) {
+                    if (rowPenalties[i] > maxPenalty) {
+                        maxPenalty = rowPenalties[i];
+                        index = i;
+                        isRow = true;
+                    }
+                }
+                for (let j = 0; j < colPenalties.length; j++) {
+                    if (colPenalties[j] > maxPenalty) {
+                        maxPenalty = colPenalties[j];
+                        index = j;
+                        isRow = false;
+                    }
+                }
+
+                // Encontrar la celda con costo mínimo en la fila/columna seleccionada
+                let minCost = Infinity;
+                let minI = -1, minJ = -1;
+                if (isRow) {
+                    let rowIdx = 0;
+                    for (let i = 0; i < supply.length; i++) {
+                        if (activeRows[i]) {
+                            if (rowIdx === index) {
+                                for (let j = 0; j < demand.length; j++) {
+                                    if (activeCols[j] && cost_matrix[i][j] < minCost) {
+                                        minCost = cost_matrix[i][j];
+                                        minI = i;
+                                        minJ = j;
+                                    }
+                                }
+                                break;
+                            }
+                            rowIdx++;
+                        }
+                    }
+                } else {
+                    let colIdx = 0;
+                    for (let j = 0; j < demand.length; j++) {
+                        if (activeCols[j]) {
+                            if (colIdx === index) {
+                                for (let i = 0; i < supply.length; i++) {
+                                    if (activeRows[i] && cost_matrix[i][j] < minCost) {
+                                        minCost = cost_matrix[i][j];
+                                        minI = i;
+                                        minJ = j;
+                                    }
+                                }
+                                break;
+                            }
+                            colIdx++;
+                        }
+                    }
+                }
+
+                // Asignar
+                const assign = Math.min(supplyCopy[minI], demandCopy[minJ]);
+                allocation[minI][minJ] = assign;
+                supplyCopy[minI] -= assign;
+                demandCopy[minJ] -= assign;
+
+                if (supplyCopy[minI] === 0) activeRows[minI] = false;
+                if (demandCopy[minJ] === 0) activeCols[minJ] = false;
+            }
+
+            let totalCost = 0;
+            for (let i = 0; i < allocation.length; i++) {
+                for (let j = 0; j < allocation[i].length; j++) {
+                    totalCost += allocation[i][j] * cost_matrix[i][j];
+                }
+            }
+
+            return { allocation, totalCost };
+        }
+
+        function solve_northwest() {
+            const sources = parseInt(document.getElementById('nw-sources').value);
+            const destinations = parseInt(document.getElementById('nw-destinations').value);
+            const costsStr = document.getElementById('nw-costs').value;
+            const supplyStr = document.getElementById('nw-supply').value;
+            const demandStr = document.getElementById('nw-demand').value;
+
+            const costs = costsStr.split(';').map(row => row.split(',').map(Number));
+            const supply = supplyStr.split(',').map(Number);
+            const demand = demandStr.split(',').map(Number);
+
+            if (costs.length !== sources || costs[0].length !== destinations || supply.length !== sources || demand.length !== destinations) {
+                document.getElementById('nw-output').innerHTML = '<p>Error: Dimensiones no coinciden.</p>';
+                return;
+            }
+
+            const { allocation, totalCost } = metodo_esquina_noroeste(costs, supply, demand);
+            let result = 'Solución inicial (Esquina Noroeste):\n';
+            for (let row = 0; row < sources; row++) {
+                result += allocation[row].join('\t') + '\n';
+            }
+            result += 'Costo total: ' + totalCost;
+            document.getElementById('nw-output').innerHTML = '<pre>' + result + '</pre>';
+        }
+
+        function solve_mincost() {
+            const sources = parseInt(document.getElementById('mc-sources').value);
+            const destinations = parseInt(document.getElementById('mc-destinations').value);
+            const costsStr = document.getElementById('mc-costs').value;
+            const supplyStr = document.getElementById('mc-supply').value;
+            const demandStr = document.getElementById('mc-demand').value;
+
+            const costs = costsStr.split(';').map(row => row.split(',').map(Number));
+            const supply = supplyStr.split(',').map(Number);
+            const demand = demandStr.split(',').map(Number);
+
+            if (costs.length !== sources || costs[0].length !== destinations || supply.length !== sources || demand.length !== destinations) {
+                document.getElementById('mc-output').innerHTML = '<p>Error: Dimensiones no coinciden.</p>';
+                return;
+            }
+
+            const { allocation, totalCost } = metodo_costo_minimo(costs, supply, demand);
+            let result = 'Solución inicial (Costo Mínimo):\n';
+            for (let row = 0; row < sources; row++) {
+                result += allocation[row].join('\t') + '\n';
+            }
+            result += 'Costo total: ' + totalCost;
+            document.getElementById('mc-output').innerHTML = '<pre>' + result + '</pre>';
+        }
+
+        function solve_vogel() {
+            const sources = parseInt(document.getElementById('vg-sources').value);
+            const destinations = parseInt(document.getElementById('vg-destinations').value);
+            const costsStr = document.getElementById('vg-costs').value;
+            const supplyStr = document.getElementById('vg-supply').value;
+            const demandStr = document.getElementById('vg-demand').value;
+
+            const costs = costsStr.split(';').map(row => row.split(',').map(Number));
+            const supply = supplyStr.split(',').map(Number);
+            const demand = demandStr.split(',').map(Number);
+
+            if (costs.length !== sources || costs[0].length !== destinations || supply.length !== sources || demand.length !== destinations) {
+                document.getElementById('vg-output').innerHTML = '<p>Error: Dimensiones no coinciden.</p>';
+                return;
+            }
+
+            const { allocation, totalCost } = aproximacion_vogel(costs, supply, demand);
+            let result = 'Solución inicial (Aproximación de Vogel):\n';
+            for (let row = 0; row < sources; row++) {
+                result += allocation[row].join('\t') + '\n';
+            }
+            result += 'Costo total: ' + totalCost;
+            document.getElementById('vg-output').innerHTML = '<pre>' + result + '</pre>';
+        }
+
+        document.getElementById('nw-solve-btn').addEventListener('click', solve_northwest);
+        document.getElementById('mc-solve-btn').addEventListener('click', solve_mincost);
+        document.getElementById('vg-solve-btn').addEventListener('click', solve_vogel);
+    </script>
+</body>
+</html>
